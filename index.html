@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Thiệp Chúc Mừng Sinh Nhật</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #2b0000, #000000);
+      font-family: 'Georgia', serif;
+      overflow: hidden;
+    }
+    .card {
+      position: relative;
+      width: 700px;
+      padding: 40px;
+      background: rgba(20, 0, 0, 0.9);
+      color: #fff;
+      text-align: left;
+      border-radius: 20px;
+      box-shadow: 0 0 40px rgba(255, 0, 0, 0.6);
+      z-index: 2;
+    }
+    .card h1 {
+      text-align: center;
+      color: #ff0000;
+      font-size: 2.5em;
+      margin-bottom: 20px;
+      text-shadow: 0 0 15px gold;
+    }
+    .recipient {
+      text-align: center;
+      font-size: 2em;
+      font-weight: bold;
+      color: gold;
+      margin-bottom: 30px;
+      text-shadow: 0 0 10px #ff5555;
+    }
+    .message {
+      font-size: 1.3em;
+      line-height: 1.6;
+    }
+    .message span.icon {
+      margin-right: 6px;
+    }
+    .sender {
+      text-align: right;
+      margin-top: 40px;
+      font-style: italic;
+      font-size: 1.2em;
+      color: #ffcccc;
+    }
+    /* Khung baroque */
+    .baroque-frame {
+      position: absolute;
+      top: 15px; left: 15px; right: 15px; bottom: 15px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .baroque-frame svg {
+      width: 100%; height: 100%;
+    }
+    .baroque-frame path {
+      stroke: gold;
+      fill: none;
+      stroke-width: 3;
+      opacity: 0.7;
+    }
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    /* Nút nhạc */
+    #playBtn {
+      position: fixed;
+      bottom: 20px; left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 20px;
+      background: #ff0000;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      display: none;
+      z-index: 5;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+  <div class="card">
+    <h1>🎉 Happy Birthday 🎉</h1>
+    <div class="recipient">Bùi Như Quỳnh</div>
+    <div class="message">
+      <span class="icon">🎂</span> Thêm một tuổi mới, chúc em đủ niềm vui để mỉm cười,<br>
+      <span class="icon">✨</span> đủ may mắn để an yên,<br>
+      <span class="icon">❤️</span> và đủ dịu dàng để người khác chẳng còn thấy em khó tính nữa.
+    </div>
+    <div class="sender">— PĐT</div>
+    <div class="baroque-frame">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M2,20 Q20,2 40,2 H60 Q80,2 98,20 V80 Q80,98 60,98 H40 Q20,98 2,80 Z"/>
+      </svg>
+    </div>
+  </div>
+  <button id="playBtn">▶ Phát nhạc</button>
+
+  <audio id="bgMusic" src="happy.mp3" loop autoplay></audio>
+
+  <script>
+    // Autoplay fix
+    const bgMusic = document.getElementById("bgMusic");
+    const playBtn = document.getElementById("playBtn");
+    bgMusic.play().catch(() => {
+      playBtn.style.display = "block";
+    });
+    playBtn.addEventListener("click", () => {
+      bgMusic.play();
+      playBtn.style.display = "none";
+    });
+
+    // Fireworks
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+    class Particle {
+      constructor(x,y,color) {
+        this.x = x; this.y = y;
+        this.angle = Math.random() * 2 * Math.PI;
+        this.speed = Math.random() * 5 + 2;
+        this.radius = 2;
+        this.life = 100;
+        this.color = color;
+      }
+      update() {
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed;
+        this.life--;
+        this.radius *= 0.96;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+    function createFirework() {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height * 0.5;
+      const colors = ["#ff0000","#ffff00","#ff8800","#ffffff"];
+      for (let i=0;i<40;i++) {
+        particles.push(new Particle(x,y,colors[Math.floor(Math.random()*colors.length)]));
+      }
+    }
+    function animate() {
+      ctx.fillStyle = "rgba(0,0,0,0.2)";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      particles.forEach((p,i)=>{
+        p.update();
+        p.draw();
+        if(p.life<=0) particles.splice(i,1);
+      });
+      if(Math.random()<0.05) createFirework();
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
